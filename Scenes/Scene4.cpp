@@ -1,3 +1,15 @@
+/** 
+ * Complex simulation
+ * Features:
+ * - Randomly generated mass-spring system of 11 mass points and 10 springs
+ * - User can enter a random seed to generate different systems
+ * - User can apply a random impulse to all mass points
+ * - User can click and drag the first mass point to apply a velocity
+ * - User can choose between Euler, Midpoint, and RK4 integration methods
+ * - User can enable or disable gravity
+*/
+
+
 #include "Scene4.h"
 #include <imgui.h>
 #include <set>

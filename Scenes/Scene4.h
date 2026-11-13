@@ -15,8 +15,7 @@ public:
 private:
     struct RandomConfig
     {
-        unsigned int num_points = 10;
-        unsigned int num_springs = 10;
+        unsigned int num_points = 11;
         unsigned int seed = 4;
 
         float posMean = 0.0f, posStdDev = 2.0f;
