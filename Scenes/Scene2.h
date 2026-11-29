@@ -1,25 +1,27 @@
+#pragma once
+
 #include "Scene.h"
 
-class Scene2 : public Scene
-{
+class Scene2 : public Scene {
 public:
-    virtual void init() override;
-    virtual void simulateStep() override;
-    virtual void onDraw(Renderer& renderer) override;
-    virtual void onGUI() override;
+    using Scene::simulateStep;
+
+    void init() override;
+
+    void simulateStep() override;
+
+    void onDraw(Renderer &renderer) override;
+
+    void onGUI() override;
+
 private:
-private:
-    glm::vec3 x0, x1;
-    glm::vec3 v0, v1;
+    // Simulation parameter
+    float dt = 0.01f;
+    int stepsPerFrame = 1;
+    bool paused = false;
 
-    float m_0 = 10.0f;
-    float m_1 = 10.0f;
-    float k = 40.0f; // stiffness
-
-    float L = 1.0f; // rest length
-    float dt = 0.005f;
-
-    State currentState;
-    float currentTime = 0.0f;
-    System system;
+    // Keyboard controls
+    float keyForce = 5.0f;
+    bool forceAtCenter = false; // true: force in center of mass (translation only)
+    glm::vec3 lastForce = glm::vec3(0.0f);
 };

@@ -1,46 +1,61 @@
 #include "Scene1.h"
-
 #include <iostream>
-#include <glm/gtx/string_cast.hpp>
+#include <glm/gtc/constants.hpp>
 
-void Scene1::init() {
-    glm::vec3 pointAInitialPosition = glm::vec3(0, 0, 0);
-    glm::vec3 pointBInitialPosition = glm::vec3(0, 2, 0);
-    glm::vec3 pointAInitialVelocity = glm::vec3(-1, 0, 0);
-    glm::vec3 pointBInitialVelocity = glm::vec3(1, 0, 0);
-    State initialState;
-    initialState.positions = { pointAInitialPosition, pointBInitialPosition };
-    initialState.velocities = { pointAInitialVelocity, pointBInitialVelocity };
-    Spring spring = {0, 1, 40.0f, 1.0f}; // Connect point A and point B with a spring
-    system.masses = { 10.0f, 10.0f }; // Set masses for point A and point B
-    system.forces.push_back(springForce({ spring })); // Add spring force to the system
+void Scene1::init()
+{
+    // Clear existing bodies in case the scene is re-initialized
+    bodies.clear();
 
-    std::cout << "Initial Values:" << std::endl;
-    std::cout << "Masspoint 0 \n"
-              << "position: " << glm::to_string(initialState.positions[0]) << "\n"
-              << "Velocity: " << glm::to_string(initialState.velocities[0]) << "\n" << std::endl;
-    std::cout << "Masspoint 1 \n"
-              << "position: " << glm::to_string(initialState.positions[1]) << "\n"
-              << "Velocity: " << glm::to_string(initialState.velocities[1]) << "\n" << std::endl;
+    // Set up the rigid body with the given initial conditions
+    RigidBody box;
+    float mass = 2.0f;
+    glm::vec3 extent(1.0f, 0.6f, 0.5f);
+    glm::vec3 x_cm(0.0f, 0.0f, 0.0f);
+    glm::vec3 v_cm(0.0f, 0.0f, 0.0f);
 
+    // Initial orientation: rotated by 90 degrees around the z-axis
+    glm::quat r = glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
+    glm::vec3 L(0.0f, 0.0f, 0.0f);
 
-    State eulerState = integrateEuler(0.0f, initialState, 0.1f, system);
-    std::cout << "After 0.1s using Euler Method:" << std::endl;
-    std::cout << "Masspoint 0 \n"
-              << "position: " << glm::to_string(eulerState.positions[0]) << "\n"
-              << "Velocity: " << glm::to_string(eulerState.velocities[0]) << "\n" << std::endl;
-    std::cout << "Masspoint 1 \n"
-              << "position: " << glm::to_string(eulerState.positions[1]) << "\n"
-              << "Velocity: " << glm::to_string(eulerState.velocities[1]) << "\n" << std::endl;
+    initializeBox(box, mass, extent, x_cm, v_cm, r, L);
+    applyForce(box, glm::vec3(1, 1, 0), glm::vec3(0.3, 0.5, 0.25));
 
-    State midpointState = integrateMidpoint(0.0f, initialState, 0.1f, system);
-    std::cout << "After 0.1s using Midpoint Method:" << std::endl;
-    std::cout << "Masspoint 0 \n"
-              << "position: " << glm::to_string(midpointState.positions[0]) << "\n"
-              << "Velocity: " << glm::to_string(midpointState.velocities[0]) << "\n" << std::endl;
-    std::cout << "Masspoint 1 \n"
-              << "position: " << glm::to_string(midpointState.positions[1]) << "\n"
-              << "Velocity: " << glm::to_string(midpointState.velocities[1]) << "\n" << std::endl;
+    // Integrate for one single time step with dt = 2
+    float dt = 2.0f;
+    simulateStep(box, dt);
 
+    // Store the body for rendering
+    bodies.push_back(box);
+
+    // Evaluate world space position and velocity of point [-0.3, -0.5, -0.25]^T on the body
+    glm::vec3 p_local(-0.3f, -0.5f, -0.25f);
+    glm::vec3 p_world = box.x_cm + box.getRot_r() * p_local;
+    glm::vec3 v_point = box.v_cm + glm::cross(box.w, p_world - box.x_cm);
+
+    // Print updated state and point velocity to the terminal
+    std::cout << "=== Scene 1: Single Step (dt = 2) ===\n";
+    std::cout << "Updated x_cm: (" << box.x_cm.x << ", " << box.x_cm.y << ", " << box.x_cm.z << ")\n";
+    std::cout << "Updated v_cm: (" << box.v_cm.x << ", " << box.v_cm.y << ", " << box.v_cm.z << ")\n";
+    std::cout << "Updated r (w, x, y, z): (" << box.r.w << ", " << box.r.x << ", " << box.r.y << ", " << box.r.z << ")\n";
+    std::cout << "Updated w: (" << box.w.x << ", " << box.w.y << ", " << box.w.z << ")\n";
+    std::cout << "Point World Pos: (" << p_world.x << ", " << p_world.y << ", " << p_world.z << ")\n";
+    std::cout << "Point World Vel: (" << v_point.x << ", " << v_point.y << ", " << v_point.z << ")\n";
 }
 
+void Scene1::onDraw(Renderer& renderer)
+{
+    // Draw the bounding wireframe cube from the base Scene class
+    Scene::onDraw(renderer);
+
+    // Render all rigid bodies in the scene
+    for (const auto& body : bodies)
+    {
+        renderer.drawCube(
+                body.x_cm,                        // position
+                body.r,                           // rotation (directly as glm::quat!)
+                body.extent,                      // scale (side lengths x, y, z)
+                glm::vec4(0.2f, 0.7f, 1.0f, 1.0f) // color (r, g, b, alpha)
+        );
+    }
+}

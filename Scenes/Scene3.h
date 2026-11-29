@@ -1,25 +1,27 @@
+#pragma once
+
 #include "Scene.h"
 
-class Scene3 : public Scene
-{
+class Scene3 : public Scene {
 public:
-    virtual void init() override;
-    virtual void simulateStep() override;
-    virtual void onDraw(Renderer& renderer) override;
-    virtual void onGUI() override;
+    using Scene::simulateStep;
+
+    void init() override;
+
+    void simulateStep() override;
+
+    void onDraw(Renderer &renderer) override;
+
+    void onGUI() override;
+
 private:
-private:
-    glm::vec3 x0, x1;
-    glm::vec3 v0, v1;
+    void resolveCollision(RigidBody &bodyA, RigidBody &bodyB,
+                          const glm::vec3 &collisionPoint,
+                          const glm::vec3 &normal);
 
-    float m_0 = 10.0f;
-    float m_1 = 10.0f;
-    float k = 40.0f; // stiffness
-
-    float L = 1.0f; // rest length
-    float dt = 0.005f;
-
-    State currentState;
-    float currentTime = 0.0f;
-    System system;
+    float dt = 0.002f;
+    int stepsPerFrame = 1; // how many physics updates happen per onDraw() call
+    bool paused = false;
+    float restitution = 1.0f; // c = 1.0 (elastic)
+    bool hasCollided = false;
 };
