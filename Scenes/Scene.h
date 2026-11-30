@@ -25,3 +25,43 @@ public:
     virtual void onGUI() {};
     virtual ~Scene() = default;
 };
+
+#include "Renderer.h"
+
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+
+class RigidBody
+{
+public:
+    // Physical properties
+    float mass = 1.0f;
+
+    glm::vec3 extent = glm::vec3(1.0f);
+
+    // Linear state
+    glm::vec3 position = glm::vec3(0.0f);
+    glm::vec3 velocity = glm::vec3(0.0f);
+
+    // Rotational state
+    glm::quat orientation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+
+    glm::vec3 angularVelocity = glm::vec3(0.0f);
+    glm::vec3 angularMomentum = glm::vec3(0.0f);
+
+    // Inertia tensor in body coordinates
+    glm::mat3 inertiaBody = glm::mat3(1.0f);
+
+    // Calculate inertia tensor of a cuboid
+    void calculateInertia();
+
+    // Integrate one time step using explicit Euler
+    void integrate(
+        const glm::vec3& force,
+        const glm::vec3& forcePosition,
+        float dt
+    );
+
+    // Draw this rigid body
+    void onDraw(Renderer& renderer) const;
+};
