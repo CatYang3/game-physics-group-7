@@ -85,8 +85,6 @@ add_executable(Template
 	src/Colormap.h
 	src/Colormap.cpp
 	src/PathFinder.cpp
-		Scenes/Scene2.cpp
-		Scenes/Scene2.h
 )
 
 if(UNIX AND NOT APPLE)

@@ -38,11 +38,10 @@ void Scene2::simulateStep()
     // Applying it at the center produces no additional torque.
     glm::vec3 force = keyboardForce;
 
-    body.integrate(
-        force,
-        body.position,
-        dt
-    );
+    const glm::vec3 forcePosition =
+    body.position + body.orientation * glm::vec3(0.25f, 0.0f, 0.0f);
+
+    body.integrate(keyboardForce, forcePosition, dt);
 }
 
 void Scene2::onGUI()
