@@ -100,6 +100,6 @@ void RigidBody::onDraw(Renderer& renderer) const
         position,
         orientation,
         extent,
-        glm::vec4(0.2f, 0.7f, 0.9f,1.0f)
+        color
     );
 }

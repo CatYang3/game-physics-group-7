@@ -52,6 +52,8 @@ public:
     // Inertia tensor in body coordinates
     glm::mat3 inertiaBody = glm::mat3(1.0f);
 
+    // Color
+    glm::vec4 color = glm::vec4(0.2f, 0.7f, 0.9f,1.0f);
     // Calculate inertia tensor of a cuboid
     void calculateInertia();
 

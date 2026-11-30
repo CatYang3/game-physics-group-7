@@ -12,7 +12,7 @@ void Scene1::init()
     // --------------------------------------------------
     // 1. Initialize rigid body
     // --------------------------------------------------
-
+    body.color = glm::vec4(0.1f,0.7f, 0.17f, 1.0f);
     body.mass = 2.0f;
 
     body.extent = glm::vec3(

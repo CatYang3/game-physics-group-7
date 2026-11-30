@@ -48,6 +48,8 @@ void Scene3::init()
         body->calculateInertia();
     }
 
+    bodyA.color = glm::vec4(0.1f,0.7f, 0.17f,1.0f);
+
     // A's +X face is at x=0.3. B's unique leftmost corner is aimed at
     // (0.3, 0, 0), with a 1.25-unit gap and no initial angular velocity.
     bodyA.position = glm::vec3(0.0f);
