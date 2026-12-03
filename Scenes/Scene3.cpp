@@ -36,70 +36,6 @@ void Scene3::init() {
     bodies.push_back(boxB);
 }
 
-void Scene3::resolveCollision(RigidBody &bodyA, RigidBody &bodyB,
-                              const glm::vec3 &collisionPoint,
-                              const glm::vec3 &normal) {
-    // Lever arms from centers of mass to collision point (x_a, x_b in lecture slides); x_a, x_b are in world space
-    glm::vec3 x_a = collisionPoint - bodyA.x_cm;
-    glm::vec3 x_b = collisionPoint - bodyB.x_cm;
-
-    // Instantaneous velocities at the collision point
-    glm::vec3 v_a_point = bodyA.v_cm + glm::cross(bodyA.w, x_a);
-    glm::vec3 v_b_point = bodyB.v_cm + glm::cross(bodyB.w, x_b);
-
-    // Relative velocity and scalar projection along normal (points from B into A)
-    glm::vec3 v_r = v_a_point - v_b_point;
-    float v_rel = glm::dot(v_r, normal);
-
-    // Only resolve if bodies are moving toward each other (Slide 5 Collision 2D: colliding contact v_rel < 0)
-    if (v_rel >= 0.0f) {
-        return;
-    }
-
-    // World-space inverse inertia tensors I^{-1} = R * I_0^{-1} * R^T
-    glm::mat3 rotA = bodyA.getRot_r();
-    glm::mat3 I_Ainv = rotA * bodyA.I_0_inv * glm::transpose(rotA);
-
-    glm::mat3 rotB = bodyB.getRot_r();
-    glm::mat3 I_Binv = rotB * bodyB.I_0_inv * glm::transpose(rotB);
-
-    // 3D impulse denominator (Slide 27)
-    glm::vec3 angTermA = glm::cross(I_Ainv * glm::cross(x_a, normal), x_a);
-    glm::vec3 angTermB = glm::cross(I_Binv * glm::cross(x_b, normal), x_b);
-    float denom = (1.0f / bodyA.M) + (1.0f / bodyB.M) + glm::dot(angTermA + angTermB, normal);
-
-    // Scalar impulse J (Slide 27) and vector impulse J * n
-    float J = -(1.0f + restitution) * v_rel / denom;
-    glm::vec3 impulse = J * normal;
-
-    // Update linear velocities (Slide 20)
-    bodyA.v_cm += impulse / bodyA.M;
-    bodyB.v_cm -= impulse / bodyB.M;
-
-    // Update angular momenta L and angular velocities w (Slides 19 & 20)
-    bodyA.L += glm::cross(x_a, impulse);
-    bodyB.L -= glm::cross(x_b, impulse);
-
-    bodyA.w = I_Ainv * bodyA.L;
-    bodyB.w = I_Binv * bodyB.L;
-
-    if (!hasCollided) {
-        hasCollided = true;
-        std::cout << "=== Collision Detected ===\n";
-        std::cout << "Collision Point: (" << collisionPoint.x << ", " << collisionPoint.y << ", " << collisionPoint.z
-                  << ")\n";
-        std::cout << "Normal (B -> A): (" << normal.x << ", " << normal.y << ", " << normal.z << ")\n";
-        std::cout << "v_r: (" << v_r.x << ", " << v_r.y << ", " << v_r.z << "), v_rel: " << v_rel << "\n";
-        std::cout << "Impulse J: " << J << " -> Jn: (" << impulse.x << ", " << impulse.y << ", " << impulse.z << ")\n";
-        std::cout << "Box A post v_cm: (" << bodyA.v_cm.x << ", " << bodyA.v_cm.y << ", " << bodyA.v_cm.z << ")\n";
-        std::cout << "Box A post L:    (" << bodyA.L.x << ", " << bodyA.L.y << ", " << bodyA.L.z << ")\n";
-        std::cout << "Box A post w:    (" << bodyA.w.x << ", " << bodyA.w.y << ", " << bodyA.w.z << ")\n";
-        std::cout << "Box B post v_cm: (" << bodyB.v_cm.x << ", " << bodyB.v_cm.y << ", " << bodyB.v_cm.z << ")\n";
-        std::cout << "Box B post L:    (" << bodyB.L.x << ", " << bodyB.L.y << ", " << bodyB.L.z << ")\n";
-        std::cout << "Box B post w:    (" << bodyB.w.x << ", " << bodyB.w.y << ", " << bodyB.w.z << ")\n";
-    }
-}
-
 void Scene3::simulateStep() {
     if (paused || bodies.size() < 2) return;
 
@@ -121,9 +57,21 @@ void Scene3::simulateStep() {
         glm::mat4 worldFromObjB = buildTransform(bodies[1]);
 
         // 3. Check collision and resolve
+        // 3. Check collision and resolve
         CollisionInfo info = collisionTools::checkCollisionSAT(worldFromObjA, worldFromObjB);
         if (info.isColliding) {
-            resolveCollision(bodies[0], bodies[1], info.collisionPointWorld, info.normalWorld);
+            if (resolveCollision(&bodies[0], &bodies[1], info.collisionPointWorld, info.normalWorld, restitution) && !hasCollided) {
+                hasCollided = true;
+                std::cout << "=== Scene 3: Collision Detected ===\n";
+                std::cout << "Collision Point: (" << info.collisionPointWorld.x << ", " << info.collisionPointWorld.y << ", " << info.collisionPointWorld.z << ")\n";
+                std::cout << "Normal (B -> A): (" << info.normalWorld.x << ", " << info.normalWorld.y << ", " << info.normalWorld.z << ")\n";
+                std::cout << "Box A post v_cm: (" << bodies[0].v_cm.x << ", " << bodies[0].v_cm.y << ", " << bodies[0].v_cm.z << ")\n";
+                std::cout << "Box A post L:    (" << bodies[0].L.x << ", " << bodies[0].L.y << ", " << bodies[0].L.z << ")\n";
+                std::cout << "Box A post w:    (" << bodies[0].w.x << ", " << bodies[0].w.y << ", " << bodies[0].w.z << ")\n";
+                std::cout << "Box B post v_cm: (" << bodies[1].v_cm.x << ", " << bodies[1].v_cm.y << ", " << bodies[1].v_cm.z << ")\n";
+                std::cout << "Box B post L:    (" << bodies[1].L.x << ", " << bodies[1].L.y << ", " << bodies[1].L.z << ")\n";
+                std::cout << "Box B post w:    (" << bodies[1].w.x << ", " << bodies[1].w.y << ", " << bodies[1].w.z << ")\n";
+            }
         }
     }
 }

@@ -37,6 +37,7 @@ public:
         // physical properties
         float M; // total mass
         glm::vec3 extent; // describes length, width and height of the rigid body
+        bool isStatic = false; // true for immovable objects like floors or walls
 
         // position and velocity of center of mass in world space
         glm::vec3 x_cm;
@@ -59,7 +60,6 @@ public:
         {
             return glm::mat3_cast(r);
         }
-
     };
 
     // multiple rigid bodies
@@ -81,6 +81,12 @@ public:
 
     // update F and q for simulateStep
     void applyForce(RigidBody &body, const glm::vec3 &force, const glm::vec3 &worldPoint);
+
+    // resolve collision between two rigid bodies using impulse-based response
+    bool resolveCollision(RigidBody* bodyA, RigidBody* bodyB,
+                          const glm::vec3& collisionPoint,
+                          const glm::vec3& normal,
+                          float restitution);
 
 private:
     // calculate inertia tensor body space
