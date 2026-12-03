@@ -72,22 +72,22 @@ void Scene2::onGUI()
     {
         const float forceMagnitude = 5.0f;
 
-        if (ImGui::IsKeyDown(ImGuiKey_RightArrow))
+        if (ImGui::IsKeyDown(ImGuiKey_S))
             keyboardForce.x += forceMagnitude;
 
-        if (ImGui::IsKeyDown(ImGuiKey_LeftArrow))
+        if (ImGui::IsKeyDown(ImGuiKey_W))
             keyboardForce.x -= forceMagnitude;
 
-        if (ImGui::IsKeyDown(ImGuiKey_UpArrow))
+        if (ImGui::IsKeyDown(ImGuiKey_D))
             keyboardForce.y += forceMagnitude;
 
-        if (ImGui::IsKeyDown(ImGuiKey_DownArrow))
+        if (ImGui::IsKeyDown(ImGuiKey_A))
             keyboardForce.y -= forceMagnitude;
 
-        if (ImGui::IsKeyDown(ImGuiKey_PageUp))
+        if (ImGui::IsKeyDown(ImGuiKey_Q))
             keyboardForce.z += forceMagnitude;
 
-        if (ImGui::IsKeyDown(ImGuiKey_PageDown))
+        if (ImGui::IsKeyDown(ImGuiKey_E))
             keyboardForce.z -= forceMagnitude;
     }
 
@@ -117,5 +117,6 @@ void Scene2::onGUI()
 
 void Scene2::onDraw(Renderer& renderer)
 {
+    Scene::onDraw(renderer);
     body.onDraw(renderer);
 }
