@@ -2,7 +2,7 @@
 
 
 void Scene4::init() {
-    dt = 0.0001f;
+    dt = 0.0001f; //very low timestep so the explicit method works
     initializeField(1, 1, 256, 256);
     initializeParticles(0);
     initializeMatrix();

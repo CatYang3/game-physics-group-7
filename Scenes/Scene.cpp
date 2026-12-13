@@ -7,9 +7,11 @@ void Scene::onDraw(Renderer &renderer) {
 }
 
 void Scene::initializeField(float m_o, float n_o, int m, int n) {
+    // dimensions in physical domain -> Omega(0, m_0) x Omega(0, n_o)
     this->m_o = m_o;
     this->n_o = n_o;
 
+    // array dimensions
     this->m = m;
     this->n = n;
 
@@ -32,15 +34,15 @@ void Scene::initializeMatrix() {
         for (int j = 0; j < n; ++j) {
             if (i > 0) {
                 indices.push_back(j + i * n - n);
-                values.push_back(-l_y);
+                values.push_back(-l_y); //will be multiplied with T_i-1,j
             }
             if (j > 0) {
                 indices.push_back(j + i * n - 1);
-                values.push_back(-l_x);
+                values.push_back(-l_x); //will be multiplied with T_i,j-1
             }
 
             indices.push_back(j + i * n);
-            values.push_back(l_xy);
+            values.push_back(l_xy); //main diagonal, will be multiplied with T_i,j
 
             if (j < n - 1) {
                 indices.push_back(j + i * n + 1);
@@ -87,7 +89,7 @@ void Scene::implicitStep() {
     x.resize(m * n);
     SparsePCGSolver<float> solver;
 
-    float resout = 0.f;
+    float resout = 0.f; // i don't really know what these are for tbh
     int itout = 0.f;
 
     solver.solve(A, particles, x, resout, itout);
