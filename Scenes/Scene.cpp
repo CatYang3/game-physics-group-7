@@ -110,3 +110,16 @@ void Scene::TemperatureField2D::explicitStep(float dt)
     }
     setState(newState);
 }
+
+std::vector<float> Scene::generateInitialState(int dof_m, int dof_n)
+{
+    std::vector<float> initialState(dof_m * dof_n, 0.0f);
+    for (int i = 0; i < dof_m; ++i)
+    {
+        for (int j = 0; j < dof_n; ++j)
+        {
+            initialState[i * dof_n + j] = dis(gen);
+        }
+    }
+    return initialState;
+}

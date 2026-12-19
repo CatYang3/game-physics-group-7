@@ -2,6 +2,7 @@
 #include <map>
 
 #include "Scene1.h"
+#include "Scene2.h"
 
 using SceneCreator = std::function<std::unique_ptr<Scene>()>;
 
@@ -14,7 +15,7 @@ SceneCreator creator()
 
 std::map<std::string, SceneCreator> scenesCreators = {
         {"Single Step", creator<Scene1>()},
-        // {"Explicit Simulation", creator<Scene2>()},
+        {"Explicit Simulation", creator<Scene2>()},
         // {"Implicit Simulation", creator<Scene3>()},
         // {"Interactive Simulation", creator<Scene4>()},
 };

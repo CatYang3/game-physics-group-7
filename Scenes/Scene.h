@@ -1,6 +1,8 @@
 #pragma once
 #include "Renderer.h"
 
+#include <random>
+
 /// @brief Scene base class. **Run `cmake . -B build` after adding new files to the scenes folder**
 ///
 /// This class is the base class for all scenes in the application.
@@ -40,4 +42,10 @@ public:
             void implicitStep(float dt);
             void explicitStep(float dt);
     };
+
+    std::random_device rd;
+    std::mt19937 gen;
+    std::uniform_real_distribution<float> dis;
+
+    std::vector<float> generateInitialState(int dof_m, int dof_n);
 };
