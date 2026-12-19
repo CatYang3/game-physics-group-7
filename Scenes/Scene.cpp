@@ -49,38 +49,39 @@ void Scene::TemperatureField2D::implicitStep(float dt)
     float diagonal = 1.0f + 2.0f * velocity * dt * (inv_dx2 + inv_dy2);
     float off_diagonal_x = -velocity * dt * inv_dx2;
     float off_diagonal_y = -velocity * dt * inv_dy2;
-    std::vector<float> values;
-    std::vector<int> indices;
+
     for (int i = 0; i < dof_m; ++i)
     {
         for (int j = 0; j < dof_n; ++j)
         {
             int index = i * dof_n + j;
+            std::vector<int> indices;
+            std::vector<float> values;
+
+            // Add neighbors in ascending flattened-index order.
             if (i > 0) {
+                indices.push_back(index - dof_n);
                 values.push_back(off_diagonal_x);
-                indices.push_back((i - 1) * dof_n + j);
+            }
+            if (j > 0) {
+                indices.push_back(index - 1);
+                values.push_back(off_diagonal_y);
+            }
+
+            indices.push_back(index);
+            values.push_back(diagonal);
+
+            if (j < dof_n - 1) {
+                indices.push_back(index + 1);
+                values.push_back(off_diagonal_y);
             }
             if (i < dof_m - 1) {
+                indices.push_back(index + dof_n);
                 values.push_back(off_diagonal_x);
-                indices.push_back((i + 1) * dof_n + j);
             }
 
-            values.push_back(diagonal);
-            indices.push_back(index);
-
-            if (j > 0) {
-                values.push_back(off_diagonal_y);
-                indices.push_back(i * dof_n + (j - 1));
-            }
-            if (j < dof_n - 1) {
-                values.push_back(off_diagonal_y);
-                indices.push_back(i * dof_n + (j + 1));
-            }
-
+            A.add_sparse_row(index, indices, values);
         }
-        A.add_sparse_row(i * dof_n, indices, values);
-        indices.clear();
-        values.clear();
     }
     SparsePCGSolver<float> solver;
     std::vector<float> newState(dof_m * dof_n, 0.0f);
