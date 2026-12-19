@@ -46,7 +46,7 @@ void Scene::TemperatureField2D::implicitStep(float dt)
     auto A = SparseMatrixf(dof_m * dof_n, 5);
     float inv_dx2 = 1.0f / (dx * dx);
     float inv_dy2 = 1.0f / (dy * dy);
-    float diagonal = 1 + 2 * velocity * dt * (inv_dx2 + inv_dy2);
+    float diagonal = 1.0f + 2.0f * velocity * dt * (inv_dx2 + inv_dy2);
     float off_diagonal_x = -velocity * dt * inv_dx2;
     float off_diagonal_y = -velocity * dt * inv_dy2;
     std::vector<float> values;
