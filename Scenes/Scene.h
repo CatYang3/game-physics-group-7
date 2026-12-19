@@ -24,4 +24,20 @@ public:
     /// @brief Define the GUI for the scene. Gets called every frame after onDraw.
     virtual void onGUI() {};
     virtual ~Scene() = default;
+
+    class TemperatureField2D 
+    {
+        public:
+            float velocity = 0.1f; // diffusion coefficient
+            int m, n; // grid size
+            int dof_m, dof_n; // degrees of freedom size
+            float dx, dy; // grid spacing
+            std::vector<float> state; // state vector of size dof_m * dof_n
+            void initialize(int m, int n, int dof_m, int dof_n, float velocity = 0.1f);
+            void setState(const std::vector<float> &state);
+            std::vector<float> getState() const;
+            float getStateAt(int i , int j) const;
+            void implicitStep(float dt);
+            void explicitStep(float dt);
+    };
 };

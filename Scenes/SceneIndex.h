@@ -13,6 +13,8 @@ SceneCreator creator()
 }
 
 std::map<std::string, SceneCreator> scenesCreators = {
-    {"Demo Scene", creator<Scene1>()},
-    // add more Scene types here
+        {"Single Step", creator<Scene1>()},
+        // {"Explicit Simulation", creator<Scene2>()},
+        // {"Implicit Simulation", creator<Scene3>()},
+        // {"Interactive Simulation", creator<Scene4>()},
 };
