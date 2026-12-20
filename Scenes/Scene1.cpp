@@ -11,6 +11,8 @@ void Scene1::init()
     std::cout << field.dy << std::endl;
 
     // Set an initial state for the temperature field
+    // Note: rotated the table from the assignment to match the grid layout:
+    // m : horizontal axis, n : vertical axis
     std::vector<float> initialState = {
         6.0f, 4.0f, 3.0f,
         5.0f, 3.0f, 2.0f,
