@@ -7,7 +7,7 @@ void Scene::onDraw(Renderer &renderer)
     renderer.drawWireCube(glm::vec3(0), glm::vec3(5), glm::vec3(1));
 }
 
-void Scene::TemperatureField2D::initialize(int m, int n, int dof_m, int dof_n, float velocity)
+void Scene::TemperatureField2D::initialize(float m, float n, int dof_m, int dof_n, float velocity)
 {
     this->m = m;
     this->n = n;
@@ -36,7 +36,7 @@ float Scene::TemperatureField2D::getStateAt(int i, int j) const
 {
     if (i < 0 || i >= dof_m || j < 0 || j >= dof_n)
     {
-        throw std::out_of_range("Index out of bounds.");
+        return 0.0f; // Return 0 for out-of-bounds access
     }
     return state[i * dof_n + j];
 }
@@ -110,6 +110,48 @@ void Scene::TemperatureField2D::explicitStep(float dt)
         }
     }
     setState(newState);
+}
+
+void Scene::TemperatureField2D::resizeGrid(int new_dof_m, int new_dof_n)
+{
+    // Update the degrees of freedom and grid spacing while keeping the original state
+    std::vector<float> newState(new_dof_m * new_dof_n, 0.0f);
+    for (int i = 0; i < new_dof_m; ++i)
+    {
+        float s = static_cast<float>(i + 1) * (dof_m + 1) / (new_dof_m + 1) - 1.0f;
+        int i_old = std::min(static_cast<int>(s), dof_m);
+        float fx = s - i_old;
+        for (int j = 0; j < new_dof_n; ++j)
+        {
+            float t = static_cast<float>(j + 1) * (dof_n + 1) / (new_dof_n + 1) -1.0f;
+            int j_old = std::min(static_cast<int>(t), dof_n);
+            float fy = t - j_old;
+
+            // Bilinear interpolation
+            float v00 = getStateAt(i_old, j_old);
+            float v01 = getStateAt(i_old, j_old + 1);
+            float v10 = getStateAt(i_old + 1, j_old);
+            float v11 = getStateAt(i_old + 1, j_old + 1);
+
+            newState[i * new_dof_n + j] = (1 - fx) * (1 - fy) * v00 +
+                                           (1 - fx) * fy * v01 +
+                                           fx * (1 - fy) * v10 +
+                                           fx * fy * v11;
+        }
+    }
+    state = newState;
+    dof_m = new_dof_m;
+    dof_n = new_dof_n;
+    dx = (float)(m) / (dof_m + 1);
+    dy = (float)(n) / (dof_n + 1);
+}
+
+void Scene::TemperatureField2D::resizeDomain(float new_m, float new_n)
+{
+    m = new_m;
+    n = new_n;
+    dx = (float)(m) / (dof_m + 1);
+    dy = (float)(n) / (dof_n + 1);
 }
 
 std::vector<float> Scene::generateInitialState(int dof_m, int dof_n)

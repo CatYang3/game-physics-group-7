@@ -31,16 +31,18 @@ public:
     {
         public:
             float velocity = 0.1f; // diffusion coefficient
-            int m, n; // grid size
+            float m, n; // domain size
             int dof_m, dof_n; // degrees of freedom size
             float dx, dy; // grid spacing
             std::vector<float> state; // state vector of size dof_m * dof_n
-            void initialize(int m, int n, int dof_m, int dof_n, float velocity = 0.1f);
+            void initialize(float m, float n, int dof_m, int dof_n, float velocity = 0.1f);
             void setState(const std::vector<float> &state);
             std::vector<float> getState() const;
             float getStateAt(int i , int j) const;
             void implicitStep(float dt);
             void explicitStep(float dt);
+            void resizeGrid(int new_dof_m, int new_dof_n);
+            void resizeDomain(float new_m, float new_n);
     };
 
     std::random_device rd;
