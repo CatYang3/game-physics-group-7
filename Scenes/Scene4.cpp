@@ -38,7 +38,7 @@ void Scene4::onDraw(Renderer &renderer)
 {
     Scene::onDraw(renderer);
 
-    renderer.drawImage(field.getState(), field.dof_m, field.dof_n);
+    renderer.drawImage(field.getState(), field.dof_n, field.dof_m);
 }
 
 void Scene4::onGUI()
@@ -74,12 +74,12 @@ int Scene4::getIndexFromMousePosition()
     float mouseX = mousePos.x / viewport->Size.x;
     float mouseY = mousePos.y / viewport->Size.y;
 
-    int i = static_cast<int>(mouseY * field.dof_m);
-    int j = static_cast<int>(mouseX * field.dof_n);
+    int i = static_cast<int>(mouseX * field.dof_m);
+    int j = static_cast<int>(mouseY * field.dof_n);
 
     // Clamp the indices to be within bounds
     i = std::max(0, std::min(i, field.dof_m - 1));
     j = std::max(0, std::min(j, field.dof_n - 1));
 
-    return i * field.dof_n + j;
+    return j * field.dof_m + i;
 }

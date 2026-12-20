@@ -38,7 +38,7 @@ float Scene::TemperatureField2D::getStateAt(int i, int j) const
     {
         return 0.0f; // Return 0 for out-of-bounds access
     }
-    return state[i * dof_n + j];
+    return state[j * dof_m + i];
 }
 
 void Scene::TemperatureField2D::implicitStep(float dt)
@@ -50,34 +50,34 @@ void Scene::TemperatureField2D::implicitStep(float dt)
     float off_diagonal_x = -velocity * dt * inv_dx2;
     float off_diagonal_y = -velocity * dt * inv_dy2;
 
-    for (int i = 0; i < dof_m; ++i)
+    for (int j = 0; j < dof_n; ++j)
     {
-        for (int j = 0; j < dof_n; ++j)
+        for (int i = 0; i < dof_m; ++i)
         {
-            int index = i * dof_n + j;
+            int index = j * dof_m + i;
             std::vector<int> indices;
             std::vector<float> values;
 
             // Add neighbors in ascending flattened-index order.
-            if (i > 0) {
-                indices.push_back(index - dof_n);
-                values.push_back(off_diagonal_x);
-            }
             if (j > 0) {
-                indices.push_back(index - 1);
+                indices.push_back(index - dof_m);
                 values.push_back(off_diagonal_y);
+            }
+            if (i > 0) {
+                indices.push_back(index - 1);
+                values.push_back(off_diagonal_x);
             }
 
             indices.push_back(index);
             values.push_back(diagonal);
 
-            if (j < dof_n - 1) {
-                indices.push_back(index + 1);
-                values.push_back(off_diagonal_y);
-            }
             if (i < dof_m - 1) {
-                indices.push_back(index + dof_n);
+                indices.push_back(index + 1);
                 values.push_back(off_diagonal_x);
+            }
+            if (j < dof_n - 1) {
+                indices.push_back(index + dof_m);
+                values.push_back(off_diagonal_y);
             }
 
             A.add_sparse_row(index, indices, values);
@@ -94,9 +94,9 @@ void Scene::TemperatureField2D::implicitStep(float dt)
 void Scene::TemperatureField2D::explicitStep(float dt)
 {
     std::vector<float> newState(dof_m * dof_n, 0.0f);
-    for (int i = 0; i < dof_m; ++i)
+    for (int j = 0; j < dof_n; ++j)
     {
-        for (int j = 0; j < dof_n; ++j)
+        for (int i = 0; i < dof_m; ++i)
         {
             float tij = getStateAt(i, j);
             float ti_minus1_j = (i > 0) ? getStateAt(i - 1, j) : 0;
@@ -106,7 +106,7 @@ void Scene::TemperatureField2D::explicitStep(float dt)
             float x_component = (ti_minus1_j - 2 * tij + ti_plus1_j) / (dx * dx);
             float y_component = (tij_minus1 - 2 * tij + tij_plus1) / (dy * dy);
 
-            newState[i * dof_n + j] = tij + dt * velocity * (x_component + y_component);
+            newState[j * dof_m + i] = tij + dt * velocity * (x_component + y_component);
         }
     }
     setState(newState);
@@ -133,7 +133,7 @@ void Scene::TemperatureField2D::resizeGrid(int new_dof_m, int new_dof_n)
             float v10 = getStateAt(i_old + 1, j_old);
             float v11 = getStateAt(i_old + 1, j_old + 1);
 
-            newState[i * new_dof_n + j] = (1 - fx) * (1 - fy) * v00 +
+            newState[j * new_dof_m + i] = (1 - fx) * (1 - fy) * v00 +
                                            (1 - fx) * fy * v01 +
                                            fx * (1 - fy) * v10 +
                                            fx * fy * v11;
@@ -157,11 +157,11 @@ void Scene::TemperatureField2D::resizeDomain(float new_m, float new_n)
 std::vector<float> Scene::generateInitialState(int dof_m, int dof_n)
 {
     std::vector<float> initialState(dof_m * dof_n, 0.0f);
-    for (int i = 0; i < dof_m; ++i)
+    for (int j = 0; j < dof_n; ++j)
     {
-        for (int j = 0; j < dof_n; ++j)
+        for (int i = 0; i < dof_m; ++i)
         {
-            initialState[i * dof_n + j] = dis(gen);
+            initialState[j * dof_m + i] = dis(gen);
         }
     }
     return initialState;
